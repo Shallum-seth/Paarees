@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Paarees Perfumes </title>
+  <style>
+    :root{
+      --pale: rgb(250,245,237);
+      --warm: rgb(225,207,179);
+      --accent: rgb(92,64,51);
+      --text:#222;
+      --muted:#666;
+      --radius:12px;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--pale),#fff);color:var(--text)}
+    header{background:var(--accent);color:var(--pale);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand-row{display:flex;align-items:center;gap:12px}
+    .logo{display:flex;gap:12px;align-items:center}
+    .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--warm),#b98f6f);display:flex;align-items:center;justify-content:center;font-weight:700}
+    nav{display:flex;gap:8px;align-items:center}
+    .nav-link{color:var(--pale);text-decoration:none;padding:8px;border-radius:8px;display:flex;gap:8px;align-items:center}
+    .nav-link:hover{background:rgba(255,255,255,0.06)}
+    main{max-width:1200px;margin:18px auto;padding:18px}
+    /* carousel */
+    .carousel{position:relative;border-radius:12px;overflow:hidden;min-height:420px;background:#eee;margin-bottom:18px}
+    .hero{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+    .carousel img{width:100%;height:420px;object-fit:cover;display:block;opacity:0;position:absolute;inset:0;transition:opacity .6s}
+    .carousel-container{display:flex;flex-direction:column}
+    .carousel img.active{opacity:1}
+    .dots{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px;z-index:10}
+    .dot{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,0.6);cursor:pointer}
+    .dot.active{background:var(--accent)}
+    .filter-card{background:linear-gradient(180deg,var(--warm),#f0dcc0);padding:14px;border-radius:12px;position:sticky;top:18px;height:fit-content}
+    .controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .controls input,.controls select{padding:10px;border-radius:8px;border:1px solid #e8e8e8;flex:1;min-width:80px}
+    .controls button{padding:10px 12px;border-radius:8px;border:none;background:var(--accent);color:var(--pale);cursor:pointer;white-space:nowrap;flex-shrink:0}
+    /* products */
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+    .card{background:#fff;padding:12px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.06);display:flex;flex-direction:column}
+    .card img{height:160px;object-fit:cover;border-radius:8px}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .desc{color:var(--muted);font-size:14px;margin-top:8px}
+    .actions{display:flex;gap:8px;margin-top:12px}
+    .btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer}
+    /* modal */
+    .modal-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:80;animation:fadeIn 0.3s;overflow-y:auto;padding:20px}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal{background:#fff;padding:0;border-radius:12px;max-width:1000px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,0.4);animation:slideUp 0.3s;overflow:hidden}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #f0f0f0;background:#fafafa}
+    .modal-header h2{margin:0;color:var(--accent);font-size:18px}
+    .modal-close{background:none;border:none;font-size:28px;cursor:pointer;color:#999;padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+    .modal-close:hover{color:var(--accent)}
+    .modal-body{padding:20px;display:grid;grid-template-columns:420px 1fr;gap:30px}
+    .product-gallery{display:flex;flex-direction:column;gap:12px}
+    .gallery-main{position:relative;overflow:hidden;border-radius:8px;background:#f9f7f4}
+    .gallery-main img{width:100%;height:420px;object-fit:cover;display:block}
+    .gallery-thumbs{display:flex;gap:8px;overflow-x:auto}
+    .gallery-thumb{width:80px;height:80px;border-radius:6px;border:2px solid #ddd;cursor:pointer;overflow:hidden;flex-shrink:0;transition:border-color 0.2s}
+    .gallery-thumb img{width:100%;height:100%;object-fit:cover}
+    .gallery-thumb.active{border-color:var(--accent)}
+    .product-details{display:flex;flex-direction:column;gap:16px}
+    .product-header{border-bottom:1px solid #f0f0f0;padding-bottom:16px}
+    .product-brand{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+    .product-title{font-size:20px;font-weight:700;color:var(--text);margin:8px 0}
+    .product-rating{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}
+    .stars{color:#ffc107}
+    .product-price-section{border-bottom:1px solid #f0f0f0;padding-bottom:16px}
+    .product-price{font-size:28px;font-weight:700;color:var(--accent)}
+    .original-price{font-size:14px;color:var(--muted);text-decoration:line-through;margin-right:8px}
+    .discount-badge{background:#ff4d4f;color:#fff;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:600}
+    .notes-section{border-bottom:1px solid #f0f0f0;padding-bottom:16px}
+    .notes-label{font-weight:700;margin-bottom:10px;color:var(--text)}
+    .notes-grid{display:grid;grid-template-columns:1fr;gap:10px}
+    .note-box{background:#f9f7f4;padding:10px;border-radius:6px;border-left:3px solid var(--accent)}
+    .note-box strong{display:block;color:var(--accent);font-size:11px;margin-bottom:3px}
+    .note-box p{margin:0;color:var(--muted);font-size:12px}
+    .quantity-section{border-bottom:1px solid #f0f0f0;padding-bottom:16px;display:flex;align-items:center;gap:16px}
+    .quantity-label{font-weight:700}
+    .quantity-control{display:flex;align-items:center;border:1px solid #ddd;border-radius:6px;width:fit-content}
+    .qty-btn{background:none;border:none;width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--accent);display:flex;align-items:center;justify-content:center}
+    .qty-btn:hover{background:#f0f0f0}
+    .qty-input{width:50px;text-align:center;border:none;font-size:14px;font-weight:600}
+    .actions-section{display:flex;gap:10px;flex-wrap:wrap}
+    .btn-large{flex:1;min-height:44px;font-size:14px;font-weight:600;border-radius:6px;border:none;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-buy{background:#ff7a45;color:#fff}
+    .btn-buy:hover{background:#ff6a35;box-shadow:0 4px 12px rgba(255,122,69,0.3)}
+    .btn-cart{background:#00b96b;color:#fff}
+    .btn-cart:hover{background:#009a56;box-shadow:0 4px 12px rgba(0,185,107,0.3)}
+    .btn-download{background:#f6f6f6;color:var(--accent);border:1px solid #ddd}
+    .btn-download:hover{background:#f0f0f0}
+    .description-section{grid-column:1/-1;border-top:1px solid #f0f0f0;padding-top:16px}
+    .description-label{font-weight:700;margin-bottom:8px}
+    @media (max-width:768px){.modal-body{grid-template-columns:1fr}.product-gallery{order:2}.product-details{order:1}}
+    /* Checkout modal overlay */
+    .checkout-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:100;overflow-y:auto;padding:20px}
+    .checkout-modal-overlay.open{display:flex}
+    .checkout-modal-content{background:#fff;border-radius:12px;max-width:900px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,0.4)}
+    .checkout-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid #eee;padding-bottom:12px}
+    .checkout-modal-header h2{margin:0;color:var(--accent)}
+    .checkout-close-btn{background:none;border:none;font-size:24px;cursor:pointer;color:#999}
+    .checkout-close-btn:hover{color:var(--accent)}
+    /* pages */
+    section.page{display:none}
+    section.page.active{display:block}
+    /* faq */
+    .faq-item{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px}
+    .reviews{margin-top:12px}
+    .review{background:#fff;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid var(--accent)}
+    /* contact */
+    .contact-grid{display:grid;grid-template-columns:1fr 420px;gap:16px}
+    iframe{border:0;border-radius:10px}
+    form input,form textarea{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px}
+    /* cart */
+    .cart-count{background:#ff4d4f;color:#fff;padding:2px 7px;border-radius:99px;font-size:12px;margin-left:6px}
+    footer{ background: transparent; color:var(--muted); border-top:1px solid rgba(255,255,255,0.02); }
+    @media (max-width:900px){.carousel{min-height:320px}.carousel img{height:320px}.hero{grid-template-columns:1fr}.filter-card{position:relative;top:0}.contact-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <div class="logo"><div class="mark">P</div><div style="font-weight:700">Paarees Perfumes</div></div>
+    </div>
+    <nav>
+      <a class="nav-link" href="#home" data-link>Home</a>
+      <a class="nav-link" href="#faq" data-link>FAQ</a>
+      <a class="nav-link" href="#prices" data-link>Price List</a>
+      <a class="nav-link" href="#contact" data-link>Contact</a>
+      <a class="nav-link" href="#cart" data-link>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6h15l-1.5 9h-13z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Cart <span id="cartCount" class="cart-count">0</span>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="page active">
+      <div class="carousel-container">
+        <div class="carousel" id="carousel">
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+        <h2>Featured & All Products</h2>
+        <div style="color:var(--muted);font-size:14px">Choose by brand or gender</div>
+      </div>
+
+      <div class="hero">
+        <aside class="filter-card">
+          <div style="font-weight:700">Filters</div>
+          <div class="controls">
+            <input id="q" placeholder="Search name or brand" />
+            <select id="genderFilter"><option value="all">All</option><option>Ladies</option><option>Gents</option><option>Common</option></select>
+            <button id="searchBtn">Go</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Brands</strong>
+            <div id="brandsList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button id="viewPricesBtn" class="btn ghost">View Prices</button>
+            <button id="downloadXlsxBtn" class="btn primary">Download Price (Word)</button>
+          </div>
+        </aside>
+
+        <div class="products" id="productsGrid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="page">
+      <h2>FAQ</h2>
+      <div class="faq-item"><strong>How to order?</strong><p class="desc">Add to cart or buy now — proceed to checkout.</p></div>
+      <div class="faq-item"><strong>Delivery</strong><p class="desc">We ship across Pakistan. International shipping on request.</p></div>
+
+      <h3 style="margin-top:18px">Customer Reviews</h3>
+      <div id="reviews" class="reviews"></div>
+      <textarea id="reviewText" rows="3" placeholder="Write a review..." style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd"></textarea>
+      <div style="margin-top:8px"><button id="submitReview" class="btn primary">Submit Review</button></div>
+    </section>
+
+    <!-- PRICE LIST -->
+    <section id="prices" class="page">
+      <h2>Price List</h2>
+      <div id="pricePreview" style="margin-top:12px"></div>
+      <div style="margin-top:12px"><button id="downloadPriceBtn" class="btn primary">Download Word (.doc)</button></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="page">
+      <h2>Contact</h2>
+      <div class="contact-grid">
+        <div>
+          <iframe id="mapIframe" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28945.21900024782!2d67.00780774404889!3d24.926878532158245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33f90157042d3%3A0x93d609e8bec9a880!2sAptech%20Computer%20Education%20North%20Nazimabad%20Center!5e0!3m2!1sen!2s!4v1764221230678!5m2!1sen!2s" width="100%" height="300" allowfullscreen loading="lazy"></iframe>
+
+          <div style="margin-top:12px;padding:12px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.05)">
+            <div><strong>Address</strong><div style="color:var(--muted)">Jameel Jalabi, Road, Block-B Block B North Nazimabad Town, Karachi, 74700</div></div>
+            <div style="margin-top:8px"><strong>Email</strong><div><a href="mailto:shallumseth452@gmail.com">shallumseth452@gmail.com</a></div></div>
+          </div>
+        </div>
+
+        <div>
+          <form id="contactForm">
+            <input id="cname" placeholder="Your name" required />
+            <input id="cemail" type="email" placeholder="Your email" required />
+            <input id="csubject" placeholder="Subject" />
+            <textarea id="cmessage" rows="6" placeholder="Message" required></textarea>
+            <div style="display:flex;gap:8px"><button type="submit" class="btn primary">Send</button><button type="button" id="resetContact" class="btn ghost">Reset</button></div>
+            <div id="contactStatus" style="margin-top:8px;color:var(--muted)"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- CART -->
+    <section id="cart" class="page">
+      <h2>Your Cart</h2>
+      <div id="cartArea" style="margin-top:12px"></div>
+      <div style="margin-top:12px"><button id="checkoutBtn" class="btn primary">Proceed to Checkout</button></div>
+    </section>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkoutModal" class="checkout-modal-overlay">
+      <div class="checkout-modal-content">
+        <div class="checkout-modal-header">
+          <h2>Checkout</h2>
+          <button class="checkout-close-btn" id="checkoutCloseBtn" type="button">&times;</button>
+        </div>
+        <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 420px;gap:20px">
+        <div>
+          <h3>Shipping Details</h3>
+          <form id="checkoutForm" style="background:#fff;padding:14px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.04)">
+            <input id="shipName" placeholder="Full name" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee;margin-bottom:8px">
+            <input id="shipPhone" placeholder="Phone number" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee;margin-bottom:8px">
+            <input id="shipAddress" placeholder="Address" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee;margin-bottom:8px">
+            <input id="shipCity" placeholder="City" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee;margin-bottom:8px">
+            <div style="display:flex;gap:8px">
+              <input id="shipPostal" placeholder="Postal code" style="flex:1;padding:10px;border-radius:8px;border:1px solid #eee">
+              <select id="shipCountry" style="width:160px;padding:10px;border-radius:8px;border:1px solid #eee">
+                <option>Pakistan</option>
+              </select>
+            </div>
+          </form>
+
+          <div style="margin-top:12px">
+            <h3>Payment</h3>
+            <div style="background:#fff;padding:14px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.04)">
+              <label style="display:block;margin-bottom:8px"><input type="radio" name="pay" value="cod" checked> Cash on Delivery</label>
+              <label style="display:block;margin-bottom:8px"><input type="radio" name="pay" value="card"> Card / Online </label>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <h3>Order Summary</h3>
+          <div id="checkoutSummary" style="background:#fff;padding:14px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.04)">
+            <div id="checkoutItems"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px"><strong>Subtotal</strong><div id="coSubtotal">PKR 0</div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Delivery</span><span id="coDelivery">PKR 165</span></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:18px"><strong>Total</strong><strong id="coTotal">PKR 0</strong></div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button id="placeOrderBtn" class="btn primary" style="flex:1">Place Order</button>
+              <button id="backToCheckoutBtn" class="btn ghost">Back to Cart</button>
+            </div>
+            <div id="checkoutStatus" style="margin-top:8px;color:var(--muted)"></div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+
+    <!-- ORDER CONFIRMATION -->
+    <section id="orderConfirmation" class="page" style="display:none;margin-top:22px">
+      <h2>Order Confirmation</h2>
+      <div id="orderReceipt" style="background:#fff;padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.04);margin-top:12px">
+        <div id="receiptHeader" style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;color:var(--muted)">Order ID</div>
+            <div id="rOrderId" style="font-weight:700;font-size:18px">-</div>
+            <div id="rCreated" style="color:var(--muted);font-size:13px;margin-top:6px"></div>
+          </div>
+          <div>
+            <button id="rHome" class="btn primary">Back to Home</button>
+          </div>
+        </div>
+
+        <div id="rItems" style="margin-top:12px"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px"><strong>Subtotal</strong><div id="rSubtotal">PKR 0</div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Delivery</span><div id="rDelivery">PKR 0</div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:18px"><strong>Total</strong><strong id="rTotal">PKR 0</strong></div>
+
+        <div style="margin-top:14px">
+          <h4 style="margin:0">Shipping</h4>
+          <div id="rShip" style="color:var(--muted);margin-top:6px"></div>
+        </div>
+      </div>
+    </section>
+
+   
+
+  </main>
+  <!-- FOOTER -->
+<footer style="background:rgb(92,64,51);color:#fff;padding:40px 20px;border-top:1px solid rgba(255,255,255,0.1);">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-start gap-4">
+   
+    <!-- About -->
+    <div>
+      <h5 style="color:#f6a623;">Paarees Perfumes</h5>
+      <p>Fine fragrances curated for you.</p>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h6 style="color:#f6a623;">Quick Links</h6>
+      <ul style="list-style:none;padding:0;margin:0;">
+        <li><a href="#home" style="color:#fff;text-decoration:none;">Home</a></li>
+        <li><a href="#contact" style="color:#fff;text-decoration:none;">Contact</a></li>
+        <li><a href="#faq" style="color:#fff;text-decoration:none;">FAQ</a></li>
+        <li><a href="#cart" style="color:#fff;text-decoration:none;">Cart</a></li>
+      </ul>
+    </div>
+
+    <!-- Payments -->
+    <div>
+      <h6 style="color:#f6a623;">We Accept</h6>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png" alt="Visa" style="height:28px;margin-right:8px;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Mastercard-logo.png" alt="MasterCard" style="height:28px;margin-right:8px;">
+      <img src="data:image/jpeg;base64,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" alt="Discover" style="height:28px;margin-right:8px;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/American_Express_logo.svg" alt="Amex" style="height:28px;">
+      <p class="small mt-2" style="color:#ccc;">Secure payments and digital wallets accepted</p>
+    </div>
+
+  </div>
+</footer>
+  <!-- PRODUCT MODAL -->
+  <div id="modalWrap" class="modal-wrap">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="mTitle">Product Details</h2>
+        <button id="mClose" class="modal-close" title="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Left: Product Gallery -->
+        <div class="product-gallery">
+          <div class="gallery-main">
+            <img id="mImg" src="" alt="Product image"/>
+          </div>
+          <div class="gallery-thumbs" id="thumbsContainer"></div>
+        </div>
+
+        <!-- Right: Product Details -->
+        <div class="product-details">
+          <!-- Header Info -->
+          <div class="product-header">
+            <div class="product-brand" id="mBrand"></div>
+            <h3 class="product-title" id="mName"></h3>
+            <div class="product-rating">
+              <span class="stars">★★★★★</span>
+              <span>4.8 (128 reviews)</span>
+            </div>
+          </div>
+
+          <!-- Price Section -->
+          <div class="product-price-section">
+            <div class="product-price" id="mPrice"></div>
+            <div style="margin-top:8px">
+              <span class="original-price">PKR 9,999</span>
+              <span class="discount-badge">-40%</span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <p id="mShort" class="product-description" style="color:var(--muted);line-height:1.6;margin:0"></p>
+          </div>
+
+          <!-- Notes -->
+          <div class="notes-section">
+            <div class="notes-label">Fragrance Notes</div>
+            <div class="notes-grid">
+              <div class="note-box">
+                <strong>TOP NOTES</strong>
+                <p id="noteTop">—</p>
+              </div>
+              <div class="note-box">
+                <strong>HEART NOTES</strong>
+                <p id="noteHeart">—</p>
+              </div>
+              <div class="note-box">
+                <strong>BASE NOTES</strong>
+                <p id="noteBase">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="quantity-section">
+            <span class="quantity-label">Quantity:</span>
+            <div class="quantity-control">
+              <button class="qty-btn" id="qtyMinus">−</button>
+              <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="99">
+              <button class="qty-btn" id="qtyPlus">+</button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="actions-section">
+            <button id="mBuy" class="btn-large btn-buy">💳 Buy Now</button>
+            <button id="mAdd" class="btn-large btn-cart">🛒 Add to Cart</button>
+            <button id="mDownload" class="btn-large btn-download">📄 Download</button>
+          </div>
+        </div>
+
+        <!-- Full Description at Bottom -->
+        <div class="description-section">
+          <div class="description-label">Product Description</div>
+          <p id="mDesc" style="color:var(--muted);line-height:1.6;margin:0"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Data ---
+
+    const PRODUCTS = [
+  {id:1,name:"Eternity",brand:"Calvin Klein",gender:"unisex",price:3500,
+    img:"https://us-i.makeupstore.com/d/dz/dzsk7hqhyzho.jpg",
+    short:"A timeless fresh aromatic scent for everyday elegance.",
+    notes:{top:"Citrus, Lavender",heart:"Jasmine, Basil",base:"Sandalwood, Musk"}
+  },
+
+  {id:2,name:"Gabrielle Essence",brand:"Chanel",gender:"ladies",price:8200,
+    img:"https://brands4less.pk/wp-content/uploads/2024/06/Chanel-Gabrielle-Essence-EDP-Spray-For-Women-100Ml-2-510x510.jpg",
+    short:"A radiant floral perfume celebrating feminine confidence.",
+    notes:{top:"Citrus Zest",heart:"Jasmine, Ylang-Ylang",base:"Sandalwood, Vanilla"}
+  },
+
+  {id:3,name:"Christian Sauvage",brand:"Dior",gender:"gents",price:7800,
+    img:"https://urbanshop.pk/wp-content/uploads/2023/05/dior-sauvage-edp_grande_ec118afa-8aa6-46e4-93c8-2df613c8834e.webp",
+    short:"A bold and spicy masculine fragrance with raw freshness.",
+    notes:{top:"Pepper, Bergamot",heart:"Lavender, Patchouli",base:"Ambroxan, Cedar"}
+  },
+
+  {id:4,name:"Black Orchid",brand:"Tom Ford",gender:"ladies",price:9000,
+    img:"https://www.acecart.pk/cdn/shop/files/1005697-1.jpg?v=1739041557",
+    short:"A luxurious dark floral scent with rich sensual depth.",
+    notes:{top:"Truffle, Bergamot",heart:"Black Orchid, Lotus",base:"Vanilla, Patchouli"}
+  },
+
+  {id:5,name:"Acqua Di Gio Profondo",brand:"Giorgio Armani",gender:"unisex",price:7200,
+    img:"https://estreet.pk/media/catalog/product/cache/063118c7f99747c1fd239115a1734df6/a/c/acqua-di-gio-profondo-lights-by-giorgio-armani.jpg",
+    short:"A deep marine fragrance inspired by ocean freshness.",
+    notes:{top:"Marine Notes, Bergamot",heart:"Rosemary, Cypress",base:"Patchouli, Musk"}
+  },
+
+  {id:6,name:"Azzaro Silver Black",brand:"Azzaro",gender:"gents",price:4100,
+    img:"https://houseofrouge.pk/wp-content/uploads/2023/12/azzaro-silver-black-men-edt-100ml.jpg",
+    short:"A spicy-woody masculine scent with bold contrast.",
+    notes:{top:"Citrus, Apple",heart:"Nutmeg, Cardamom",base:"Musk, Patchouli"}
+  },
+
+  {id:7,name:"Crystal Noir",brand:"Bvlgari",gender:"ladies",price:6900,
+    img:"https://fimgs.net/mdimg/perfume-thumbs/375x500.631.jpg",
+    short:"A mysterious exotic floral fragrance with sensual allure.",
+    notes:{top:"Pepper, Orange Blossom",heart:"Coconut, Gardenia",base:"Amber, Musk"}
+  },
+
+  {id:8,name:"Bloom Profumo",brand:"Gucci",gender:"ladies",price:7700,
+    img:"https://shopatshams.com.pk/cdn/shop/files/www.shopatshams.com.pk_731b1c0c-2f09-4193-83e5-6d2066febb94.png?v=1755527765",
+    short:"A rich floral garden scent with modern warmth.",
+    notes:{top:"Jasmine Buds",heart:"Tuberose, Rangoon Creeper",base:"Sandalwood, Musk"}
+  },
+
+  {id:9,name:"Midnight Charm",brand:"Bior",gender:"unisex",price:2900,
+    img:"https://fimgs.net/mdimg/perfume/o.697.jpg",
+    short:"A dark warm fragrance with evening sophistication.",
+    notes:{top:"Lavender, Citrus",heart:"Amber, Spices",base:"Vanilla, Wood"}
+  },
+
+  {id:10,name:"Blue Ocean",brand:"Versace",gender:"gents",price:6200,
+    img:"https://www.versace.com/dw/image/v2/BGWN_PRD/on/demandware.static/-/Sites-ver-master-catalog/default/dw2a9c45f7/original/90_R721010-R100MLS_RNUL_22_DylanBluePourHommeEDT100ml--Versace-online-store_1_1.jpg?sw=850&q=85&strip=true",
+    short:"A fresh aquatic scent with masculine vibrance.",
+    notes:{top:"Grapefruit, Bergamot",heart:"Violet Leaf, Patchouli",base:"Incense, Tonka"}
+  },
+
+  {id:11,name:"Her Petals",brand:"Burberry",gender:"ladies",price:5400,
+    img:"https://fimgs.net/mdimg/perfume/o.88881.jpg",
+    short:"A fruity floral blend with youthful sweetness.",
+    notes:{top:"Berry Notes",heart:"Violet, Jasmine",base:"Musk, Woody Notes"}
+  },
+
+  {id:12,name:"Deep Horizon",brand:"DAVIDOFF",gender:"gents",price:4800,
+    img:"https://khayest.pk/cdn/shop/files/davidoff-horizon-eau-de-toilette-125ml.webp?v=1727023072",
+    short:"A warm masculine fragrance inspired by nature.",
+    notes:{top:"Grapefruit, Ginger",heart:"Cedar, Patchouli",base:"Cacao, Vetiver"}
+  },
+
+  {id:13,name:"White Tea Wild Rose",brand:"Elizabeth Arden",gender:"ladies",price:3000,
+    img:"https://discountstore.pk/cdn/shop/files/61iqEXyuZZL_grande.jpg?v=1727704732",
+    short:"A soft floral tea scent with gentle sweetness.",
+    notes:{top:"White Tea, Rose",heart:"Peony, Jasmine",base:"Musk, Amber"}
+  },
+
+  {id:14,name:"Amber Oud",brand:"Kilian",gender:"unisex",price:9500,
+    img:"https://fimgs.net/mdimg/perfume/o.14206.jpg",
+    short:"A rich oriental blend of warm amber and smoky oud.",
+    notes:{top:"Amber Accord",heart:"Rose, Spices",base:"Agarwood (Oud), Musk"}
+  },
+
+  {id:15,name:"Percival Royal",brand:"Parfums de Marly",gender:"gents",price:9800,
+    img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAnb7IeeHk01Gv6beucusM2-COX2S1D6lyng&s",
+    short:"A dynamic fresh woody fragrance with noble elegance.",
+    notes:{top:"Mandarin, Bergamot",heart:"Jasmine, Violet",base:"Ambroxan, Cedar"}
+  },
+
+  {id:16,name:"Colonia",brand:"Acqua de Parma",gender:"unisex",price:8500,
+    img:"https://fimgs.net/mdimg/perfume/social.1681.jpg",
+    short:"A refined citrus classic with timeless sophistication.",
+    notes:{top:"Lemon, Sweet Orange",heart:"Lavender, Rosemary",base:"Vetiver, Patchouli"}
+  },
+
+  {id:17,name:"Desert Bloom",brand:"Afnan Perfumes",gender:"unisex",price:3500,
+    img:"https://m.media-amazon.com/images/I/81w3eDsoSlL._AC_UF894,1000_QL80_.jpg",
+    short:"A warm floral scent inspired by desert beauty.",
+    notes:{top:"Bergamot, Pink Pepper",heart:"Rose, Jasmine",base:"Amber, Wood"}
+  },
+
+  {id:18,name:"The Downtown",brand:"BYREDO",gender:"unisex",price:8800,
+    img:"https://eclats.pk/cdn/shop/files/lilfleurbyredo.png1_800x.png?v=1741293893",
+    short:"A modern aromatic fragrance with artistic expression.",
+    notes:{top:"Cassis, Saffron",heart:"Rose, Leather",base:"Musk, Amber"}
+  },
+
+  {id:19,name:"Classic",brand:"Cambridge perfumes",gender:"gents",price:2600,
+    img:"https://thecambridgeshop.com/cdn/shop/files/ClassicMen_5_7000397a-8da9-4d4f-ac63-44abe3db454a.jpg?v=1742979073",
+    short:"A clean masculine scent for everyday wear.",
+    notes:{top:"Citrus Freshness",heart:"Spices, Lavender",base:"Cedarwood, Musk"}
+  },
+
+  {id:20,name:"Oud Supreme",brand:"Club de Nuit Intense",gender:"gents",price:4500,
+    img:"https://fimgs.net/mdimg/perfume/o.88825.jpg",
+    short:"A bold oud fragrance with deep smoky character.",
+    notes:{top:"Spices, Citrus",heart:"Woods, Oud",base:"Amber, Leather"}
+  },
+
+  {id:21,name:"Luxe Blossom",brand:"Guerlain",gender:"ladies",price:8300,
+    img:"https://www.guerlain.com/dw/image/v2/BDCZ_PRD/on/demandware.static/-/Sites-GSA_master_catalog/default/dwa9ad3f7d/01-ProductsViewer/P062128/P062128_E01_hi-res.jpg?sw=655&sh=655",
+    short:"A luxurious floral fragrance with soft glowing warmth.",
+    notes:{top:"White Flowers",heart:"Rose, Peony",base:"Musk, Sandalwood"}
+  },
+
+  {id:22,name:"Infusion de Vanille",brand:"Prada",gender:"ladies",price:8800,
+    img:"https://fimgs.net/mdimg/perfume-thumbs/375x500.74476.jpg",
+    short:"A creamy warm vanilla fragrance with modern elegance.",
+    notes:{top:"Vanilla Bean",heart:"Jasmine, Neroli",base:"Amber, Musk"}
+  },
+
+  {id:23,name:"Encounter Fresh",brand:"Calvin Klein",gender:"gents",price:3300,
+    img:"https://allurebeauty.pk/cdn/shop/files/3607349660826.jpg?v=1752176925",
+    short:"A cool refreshing scent with crisp masculine notes.",
+    notes:{top:"Mandarin, Cardamom",heart:"Pepper, Jasmine",base:"Vetiver, Cedar"}
+  },
+
+  {id:24,name:"Comete",brand:"Chanel",gender:"gents",price:7600,
+    img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGxJ_9MHkYXA-15Fe0LIiN_ghUqUxak6cslg&s",
+    short:"A sophisticated woody fragrance with cosmic elegance.",
+    notes:{top:"Citrus Spark",heart:"Aromatic Woods",base:"Amber Resin"}
+  },
+
+  {id:25,name:"Royal Azure",brand:"Dior",gender:"gents",price:8000,
+    img:"https://fimgs.net/mdimg/perfume/o.104215.jpg",
+    short:"A fresh blue fragrance blending citrus and woods.",
+    notes:{top:"Lime, Marine Notes",heart:"Clary Sage, Geranium",base:"Amberwood, Musk"}
+  },
+
+  {id:26,name:"Velvet Orchid",brand:"Tom Ford",gender:"ladies",price:9400,
+    img:"https://sdcdn.io/tf/tf_sku_T1X401_2000x2000_1.png?height=700px&width=700px",
+    short:"A luxurious floral scent with velvety depth.",
+    notes:{top:"Honey, Citrus",heart:"Black Orchid, Rose",base:"Vanilla, Incense"}
+  },
+
+  {id:27,name:"Emporio Armani",brand:"Giorgio Armani",gender:"unisex",price:8200,
+    img:"https://shopatshams.com.pk/cdn/shop/files/3614273762120-1-jpg_800x.webp?v=1755530729",
+    short:"A clean powdery unisex scent with modern charm.",
+    notes:{top:"Citrus, Pepper",heart:"Cardamom, Violet",base:"Tonka, Musk"}
+  },
+
+  {id:28,name:"Azzaro Blue Spirit",brand:"Azzaro",gender:"gents",price:3800,
+    img:"https://fimgs.net/mdimg/perfume/o.72327.jpg",
+    short:"A vibrant masculine fresh blue fragrance.",
+    notes:{top:"Grapefruit, Mint",heart:"Lavender, Spices",base:"Amber, Woods"}
+  },
+
+  {id:29,name:"Steel Essence",brand:"Bvlgari",gender:"gents",price:7300,
+    img:"https://ae04.alicdn.com/kf/A32d6d47ca3264691801476e38c5d7ff01.jpg",
+    short:"A metallic woody scent with sharp modern freshness.",
+    notes:{top:"Citrus Metals",heart:"Aromatic Herbs",base:"Cedar, Musk"}
+  },
+
+  {id:30,name:"Ruby Bloom",brand:"Gucci",gender:"ladies",price:7600,
+    img:"https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dw4dca4f97/product/8005610481043_3/8005610481043_3.jpeg?sw=800&sh=800",
+    short:"A rich floral fruit fragrance with ruby sweetness.",
+    notes:{top:"Red Berries",heart:"Rose, Peony",base:"Amber, Musk"}
+  },
+
+  {id:31,name:"Desert Whispers Ubaya",brand:"SOB fragrance",gender:"unisex",price:3000,
+    img:"https://fimgs.net/mdimg/perfume/o.67022.jpg",
+    short:"A warm aromatic desert-inspired fragrance.",
+    notes:{top:"Spices, Citrus",heart:"Floral Notes",base:"Woody Amber"}
+  },
+
+  {id:32,name:"Eros Flame Mist",brand:"Versace",gender:"gents",price:6500,
+    img:"https://boutiquederoyal.com/cdn/shop/files/2_5e99188b-cceb-4bc9-91ce-ee515a1f8a7e_1800x1800.jpg?v=1752323870",
+    short:"A fiery fresh masculine scent with bold intensity.",
+    notes:{top:"Blood Orange",heart:"Black Pepper, Geranium",base:"Tonka, Sandalwood"}
+  },
+
+  {id:33,name:"Soft Aura",brand:"Burberry",gender:"ladies",price:5000,
+    img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNlXbp8TUCYa3VbuvVf-psWENZ2WP1wHDaCw&s",
+    short:"A gentle powdery floral scent with soft elegance.",
+    notes:{top:"Pear, Lemon",heart:"Jasmine, Rose",base:"Musk, Cedar"}
+  },
+
+  {id:34,name:"Cool Water Oceanic",brand:"DAVIDOFF",gender:"gents",price:5200,
+    img:"https://brandcity.pk/cdn/shop/files/Davidoff-Cool-Water-Oceanic-Edition-EDT-125ml.jpg?v=1709468041",
+    short:"A refreshing marine scent inspired by deep oceans.",
+    notes:{top:"Mint, Sea Breeze",heart:"Lavender, Oakmoss",base:"Amber, Woods"}
+  },
+
+  {id:35,name:"Floral Dew",brand:"Elizabeth Arden",gender:"ladies",price:3200,
+    img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmKuzCElz4zw_wFH-pNVvLhmbX1rVQSeDkAA&s",
+    short:"A light dewy floral scent with morning freshness.",
+    notes:{top:"Citrus, Dew Drops",heart:"Rose, Lily",base:"Musk, Soft Woods"}
+  }
+];
+
+
+    // --- Carousel ---
+    const carouselImages = [
+      'data:image/jpeg;base64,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',
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuBNtDxr50dSzsgJDZCwc9RzIUoPkUowRMtg&s',
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTr7CAJiLrSOuolZ9r7Rz_QYY2C4RYQyUogwA&s'
+    ];
+    const carousel = document.getElementById('carousel');
+    const dots = document.getElementById('dots');
+    let cidx = 0;
+    function buildCarousel(){
+      carouselImages.forEach((src,i)=>{
+        const img = document.createElement('img'); img.src = src; if(i===0) img.classList.add('active'); carousel.appendChild(img);
+        const d = document.createElement('div'); d.className = 'dot' + (i===0 ? ' active' : ''); d.onclick = () => { showSlide(i); }; dots.appendChild(d);
+      });
+    }
+    function showSlide(i){
+      const imgs = carousel.querySelectorAll('img'); imgs.forEach((im,ii)=>im.classList.toggle('active',ii===i));
+      Array.from(dots.children).forEach((d,ii)=>d.classList.toggle('active',ii===i)); cidx = i;
+    }
+    setInterval(()=>{ cidx = (cidx + 1) % carouselImages.length; showSlide(cidx); }, 4200);
+    buildCarousel();
+
+    // --- Render products ---
+    const productsGrid = document.getElementById('productsGrid');
+    function renderProducts(list){
+      productsGrid.innerHTML = '';
+      list.forEach(p=>{
+        const el = document.createElement('div'); el.className = 'card';
+        el.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <div class="meta"><strong>${p.name}</strong><div style="color:var(--muted)">${p.brand}</div></div>
+          <div class="desc">${p.short}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div style="font-weight:700">PKR ${p.price}</div><div class="actions">
+            <button class="btn ghost" data-action="detail" data-id="${p.id}">Details</button>
+            <button class="btn primary" data-action="buy" data-id="${p.id}">Buy Now</button>
+            <button class="btn" data-action="cart" data-id="${p.id}">Add to cart</button>
+          </div></div>
+        `;
+        productsGrid.appendChild(el);
+      });
+    }
+    renderProducts(PRODUCTS);
+   
+    // --- Brands list ---
+    const brands = [...new Set(PRODUCTS.map(p=>p.brand))];
+    const brandsList = document.getElementById('brandsList');
+    brands.forEach(b=>{
+      const btn = document.createElement('button'); btn.className = 'btn ghost'; btn.textContent = b; btn.onclick = ()=>{ renderProducts(PRODUCTS.filter(p=>p.brand===b)); }; brandsList.appendChild(btn);
+    });
+
+    // --- Filters ---
+    document.getElementById('searchBtn').onclick = ()=>{
+      const q = document.getElementById('q').value.toLowerCase();
+      const g = document.getElementById('genderFilter').value.toLowerCase();
+      renderProducts(PRODUCTS.filter(p=>(p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q))&&(g==='all'||p.gender.toLowerCase()===g)));
+    };
+
+    // --- Page navigation ---
+    document.querySelectorAll('[data-link]').forEach(a=>{
+      a.onclick = e=>{
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        target.classList.add('active');
+      };
+    });
+
+    // Helper to programmatically show a page by id (used by checkout / modal flows)
+    function showPage(id){
+      if(!id) return;
+      // if user passed a selector like '#checkout' remove the '#'
+      if(id.startsWith && id.startsWith('#')) id = id.slice(1);
+      const target = document.getElementById(id);
+      if(!target) return;
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      target.classList.add('active');
+      try{ window.scrollTo(0,0); }catch(e){}
+    }
+
+    // --- Reviews ---
+    const reviewsDiv = document.getElementById('reviews');
+    const submitReview = document.getElementById('submitReview');
+    submitReview.onclick = ()=>{
+      const t = document.getElementById('reviewText').value; if(!t) return alert('Write something');
+      const r = document.createElement('div'); r.className='review'; r.textContent = t; reviewsDiv.prepend(r); document.getElementById('reviewText').value='';
+    };
+
+let cart = [];
+
+// Load cart from localStorage if present
+try{
+  const saved = localStorage.getItem('paarees_cart');
+  if(saved) cart = JSON.parse(saved) || [];
+}catch(e){ cart = cart || []; }
+
+function updateCart() {
+  document.getElementById('cartCount').textContent = cart.length;
+  renderCart();
+  try{ localStorage.setItem('paarees_cart', JSON.stringify(cart)); }catch(e){}
+  // Disable or enable the Proceed to Checkout button based on cart contents
+  try{
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    if(checkoutBtn){
+      checkoutBtn.disabled = cart.length === 0;
+      checkoutBtn.classList.toggle('disabled', cart.length === 0);
+    }
+  }catch(e){}
+}
+
+function renderCart() {
+  const cartArea = document.getElementById('cartArea');
+  if(cart.length === 0) {
+    cartArea.innerHTML = '<p>Your cart is empty.</p>';
+    return;
+  }
+  let html = '<table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse">';
+  html += '<tr><th>Product</th><th>Brand</th><th>Price</th><th>Quantity</th><th>Total</th><th>Action</th></tr>';
+  const counts = {};
+  cart.forEach(id => counts[id] = (counts[id]||0)+1);
+
+  Object.keys(counts).forEach(id => {
+    const p = PRODUCTS.find(prod => prod.id == id);
+    html += `<tr>
+      <td>${p.name}</td>
+      <td>${p.brand}</td>
+      <td>${p.price}</td>
+      <td>${counts[id]}</td>
+      <td>${p.price*counts[id]}</td>
+      <td><button data-id="${p.id}" class="removeCart btn ghost">Remove</button></td>
+    </tr>`;
+  });
+
+  html += '</table>';
+  cartArea.innerHTML = html;
+
+  // Remove buttons
+  document.querySelectorAll('.removeCart').forEach(btn => {
+    btn.onclick = () => {
+      const id = parseInt(btn.dataset.id);
+      const idx = cart.indexOf(id);
+      if(idx>-1) cart.splice(idx,1);
+      updateCart();
+    };
+  });
+}
+
+// --- Product buttons ---
+productsGrid.onclick = e => {
+  const btn = e.target.closest('button'); if(!btn) return;
+  const id = parseInt(btn.dataset.id);
+  if(btn.dataset.action==='cart'){
+    cart.push(id);
+    updateCart();
+    alert('Added to cart');
+  }
+  if(btn.dataset.action==='buy'){
+    // add one item to cart and open checkout modal
+    cart.push(id);
+    updateCart();
+    renderCheckout();
+    const checkoutModal = document.getElementById('checkoutModal');
+    if(checkoutModal) checkoutModal.classList.add('open');
+  }
+  if(btn.dataset.action==='detail'){ openDetailModal(id); }
+};
+
+    // --- Modal Functions ---
+    const modalWrap = document.getElementById('modalWrap');
+    const mClose = document.getElementById('mClose');
+    let currentProductId = null;
+    let quantity = 1;
+    
+    function openDetailModal(id){
+      const product = PRODUCTS.find(p => p.id === id);
+      if(!product) return;
+      
+      currentProductId = id;
+      quantity = 1;
+      
+      document.getElementById('mTitle').textContent = product.name;
+      document.getElementById('mImg').src = product.img;
+      document.getElementById('mBrand').textContent = product.brand;
+      document.getElementById('mName').textContent = product.name;
+      document.getElementById('mShort').textContent = product.short;
+      document.getElementById('mPrice').textContent = 'PKR ' + product.price.toLocaleString();
+      document.getElementById('mDesc').textContent = product.desc || product.short;
+      document.getElementById('noteTop').textContent = product.notes?.top || '—';
+      document.getElementById('noteHeart').textContent = product.notes?.heart || '—';
+      document.getElementById('noteBase').textContent = product.notes?.base || '—';
+      document.getElementById('qtyInput').value = '1';
+      
+      // Build gallery thumbs (using same image repeated for demo, can be multiple images)
+      const thumbsContainer = document.getElementById('thumbsContainer');
+      thumbsContainer.innerHTML = '';
+      for(let i = 0; i < 4; i++){
+        const thumb = document.createElement('div');
+        thumb.className = 'gallery-thumb' + (i === 0 ? ' active' : '');
+        thumb.innerHTML = `<img src=\"${product.img}\" alt=\"Product view ${i+1}\">`;
+        thumb.addEventListener('click', () => {
+          document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+          thumb.classList.add('active');
+          document.getElementById('mImg').src = product.img;
+        });
+        thumbsContainer.appendChild(thumb);
+      }
+      
+      modalWrap.style.display = 'flex';
+    }
+    
+    function closeModal(){
+      modalWrap.style.display = 'none';
+      currentProductId = null;
+    }
+    
+    mClose.addEventListener('click', closeModal);
+    modalWrap.addEventListener('click', function(e){
+      if(e.target === modalWrap) closeModal();
+    });
+    
+    // Quantity controls
+    document.getElementById('qtyPlus').addEventListener('click', function(){
+      const input = document.getElementById('qtyInput');
+      input.value = Math.min(99, parseInt(input.value) + 1);
+    });
+    
+    document.getElementById('qtyMinus').addEventListener('click', function(){
+      const input = document.getElementById('qtyInput');
+      input.value = Math.max(1, parseInt(input.value) - 1);
+    });
+    
+    document.getElementById('qtyInput').addEventListener('change', function(){
+      this.value = Math.max(1, Math.min(99, parseInt(this.value) || 1));
+    });
+    
+    document.getElementById('mAdd').addEventListener('click', function(){
+      if(!currentProductId) return;
+      const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+      for(let i = 0; i < qty; i++){
+        cart.push(currentProductId);
+      }
+      updateCart();
+      alert(`Added ${qty} item(s) to cart`);
+      closeModal();
+    });
+    
+    document.getElementById('mBuy').addEventListener('click', function(){
+      if(!currentProductId) return;
+      const product = PRODUCTS.find(p => p.id === currentProductId);
+      const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+      for(let i=0;i<qty;i++) cart.push(currentProductId);
+      updateCart();
+      renderCheckout();
+      closeModal();
+      // Open checkout modal instead of page
+      const checkoutModal = document.getElementById('checkoutModal');
+      if(checkoutModal) checkoutModal.classList.add('open');
+    });
+    
+    document.getElementById('mDownload').addEventListener('click', function(){
+      if(!currentProductId) return;
+      const product = PRODUCTS.find(p => p.id === currentProductId);
+      const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+      
+      const html = `<html><head><meta charset="utf-8"></head><body>
+        <h1>${product.name}</h1>
+        <p><strong>Brand:</strong> ${product.brand}</p>
+        <p><strong>Price:</strong> PKR ${product.price.toLocaleString()}</p>
+        <p><strong>Quantity:</strong> ${qty}</p>
+        <p><strong>Total:</strong> PKR ${(product.price * qty).toLocaleString()}</p>
+        <p><strong>Description:</strong> ${product.desc || product.short}</p>
+        <p><strong>Notes:</strong></p>
+        <ul>
+          <li><strong>Top:</strong> ${product.notes?.top || '—'}</li>
+          <li><strong>Heart:</strong> ${product.notes?.heart || '—'}</li>
+          <li><strong>Base:</strong> ${product.notes?.base || '—'}</li>
+        </ul>
+      </body></html>`;
+      
+      const blob = new Blob([html], {type: 'application/msword'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = product.name.replace(/\s+/g, '_') + '.doc';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // --- Price download (.doc) ---
+    function buildDOC(){
+      let html = '<html><head><meta charset="utf-8"></head><body>';
+      html += '<h1>Paarees Perfumes — Price List</h1>';
+      html += '<table border="1" cellpadding="4" cellspacing="0">';
+      html += '<tr><th>Brand</th><th>Product</th><th>Gender</th><th>Price (PKR)</th></tr>';
+      PRODUCTS.forEach(p=>{
+        html += `<tr><td>${p.brand}</td><td>${p.name}</td><td>${p.gender||''}</td><td>${p.price}</td></tr>`;
+      });
+      html += '</table></body></html>';
+      return html;
+    }
+    // Bind the DOC download to home page button
+document.getElementById('downloadXlsxBtn').onclick = ()=>{
+  const content = buildDOC();
+  const blob = new Blob([content], {type:'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'paarees_price_list.doc';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+
+    document.getElementById('downloadPriceBtn').onclick = ()=>{
+      const content = buildDOC();
+      const blob = new Blob([content], {type:'application/msword'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'paarees_price_list.doc';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    // --- View prices ---
+    document.getElementById('viewPricesBtn').onclick = ()=>{
+      document.getElementById('pricePreview').innerHTML = '<pre>' + PRODUCTS.map(p=>`${p.brand} | ${p.name} | ${p.gender||''} | ${p.price}`).join('\n') + '</pre>';
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById('prices').classList.add('active');
+    };
+    
+    function showDetails(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  if(!p) return;
+  openDetailModal(id);
+}
+
+    // --- Checkout wiring & functions ---
+    function renderCheckout(){
+      const itemsEl = document.getElementById('checkoutItems');
+      const counts = {};
+      cart.forEach(id=> counts[id] = (counts[id]||0) + 1);
+      if(Object.keys(counts).length === 0){
+        itemsEl.innerHTML = '<div class="small-muted">Your cart is empty.</div>';
+        document.getElementById('coSubtotal').innerText = 'PKR 0';
+        document.getElementById('coTotal').innerText = 'PKR 0';
+        return;
+      }
+      let html = '<div style="display:flex;flex-direction:column;gap:10px">';
+      let subtotal = 0;
+      Object.keys(counts).forEach(id=>{
+        const p = PRODUCTS.find(x=>x.id==id);
+        const qty = counts[id];
+        const line = p.price * qty;
+        subtotal += line;
+        html += `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><img src="${p.img}" style="width:56px;height:56px;object-fit:cover;border-radius:6px"><div><div style="font-weight:700">${p.name}</div><div class="small-muted" style="font-size:13px">${p.brand} • ${qty} x PKR ${p.price}</div></div></div><div style="font-weight:700">PKR ${line.toLocaleString()}</div></div>`;
+      });
+      html += '</div>';
+      itemsEl.innerHTML = html;
+      const delivery = 165;
+      document.getElementById('coSubtotal').innerText = 'PKR ' + subtotal.toLocaleString();
+      document.getElementById('coDelivery').innerText = 'PKR ' + delivery.toLocaleString();
+      document.getElementById('coTotal').innerText = 'PKR ' + (subtotal + delivery).toLocaleString();
+      // Prefill shipping from localStorage if available
+      try{
+        const ship = JSON.parse(localStorage.getItem('paarees_shipping')||'null');
+        if(ship){
+          document.getElementById('shipName').value = ship.name || '';
+          document.getElementById('shipPhone').value = ship.phone || '';
+          document.getElementById('shipAddress').value = ship.address || '';
+          document.getElementById('shipCity').value = ship.city || '';
+          document.getElementById('shipPostal').value = ship.postal || '';
+          document.getElementById('shipCountry').value = ship.country || 'Pakistan';
+        }
+      }catch(e){}
+    }
+
+    document.getElementById('checkoutBtn').onclick = function(){
+      // If cart is empty, alert and do not proceed
+      if(!cart || cart.length === 0){
+        alert('Your cart is empty. Add items before proceeding to checkout.');
+        return;
+      }
+      renderCheckout();
+      // Open checkout modal
+      const modal = document.getElementById('checkoutModal');
+      if(modal) modal.classList.add('open');
+    };
+
+    // Close checkout modal
+    document.getElementById('checkoutCloseBtn').onclick = function(){
+      const modal = document.getElementById('checkoutModal');
+      if(modal) modal.classList.remove('open');
+    };
+
+    // Close modal when clicking outside (on the overlay)
+    document.getElementById('checkoutModal').addEventListener('click', function(e){
+      if(e.target === this){
+        this.classList.remove('open');
+      }
+    });
+
+    document.getElementById('backToCheckoutBtn').onclick = function(){
+      const modal = document.getElementById('checkoutModal');
+      if(modal) modal.classList.remove('open');
+    };
+
+    document.getElementById('placeOrderBtn').onclick = function(){
+      const name = document.getElementById('shipName').value.trim();
+      const phone = document.getElementById('shipPhone').value.trim();
+      const address = document.getElementById('shipAddress').value.trim();
+      const city = document.getElementById('shipCity').value.trim();
+      const postal = document.getElementById('shipPostal').value.trim();
+      const country = document.getElementById('shipCountry').value;
+      if(!name || !phone || !address){
+        document.getElementById('checkoutStatus').innerText = 'Please fill name, phone and address.';
+        return;
+      }
+
+      // Save shipping info for future prefill
+      const shipObj = {name,phone,address,city,postal,country};
+      try{ localStorage.setItem('paarees_shipping', JSON.stringify(shipObj)); }catch(e){}
+
+      // Build order
+      const counts = {};
+      cart.forEach(id => counts[id] = (counts[id]||0)+1);
+      const items = Object.keys(counts).map(id => {
+        const p = PRODUCTS.find(x=>x.id==id);
+        return {id:p.id,name:p.name,brand:p.brand,price:p.price,qty:counts[id],line:p.price*counts[id]};
+      });
+      const subtotal = items.reduce((s,it)=>s+it.line,0);
+      const delivery = 165;
+      const total = subtotal + delivery;
+      const orderId = 'ORD' + Date.now();
+
+      const order = {orderId,items,subtotal,delivery,total,shipping:shipObj,created: new Date().toISOString()};
+
+      // Save recent order to localStorage (simple history)
+      try{
+        const hist = JSON.parse(localStorage.getItem('paarees_orders')||'[]');
+        hist.unshift(order);
+        localStorage.setItem('paarees_orders', JSON.stringify(hist.slice(0,20)));
+      }catch(e){}
+
+      // clear cart
+      cart = [];
+      updateCart();
+      renderCheckout();
+
+      // Close the checkout modal
+      const modal = document.getElementById('checkoutModal');
+      if(modal) modal.classList.remove('open');
+      
+      // Show success message
+      alert('Order placed successfully! Order ID: ' + order.orderId);
+    };
+
+    function renderConfirmation(order){
+      if(!order) return;
+      document.getElementById('rOrderId').innerText = order.orderId;
+      document.getElementById('rCreated').innerText = new Date(order.created).toLocaleString();
+      const itemsEl = document.getElementById('rItems');
+      let html = '<div style="display:flex;flex-direction:column;gap:8px">';
+      order.items.forEach(it=>{
+        html += `<div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:700">${it.name}</div><div class="small-muted" style="font-size:13px">${it.brand} • ${it.qty} x PKR ${it.price}</div></div><div>PKR ${it.line.toLocaleString()}</div></div>`;
+      });
+      html += '</div>';
+      itemsEl.innerHTML = html;
+      document.getElementById('rSubtotal').innerText = 'PKR ' + order.subtotal.toLocaleString();
+      document.getElementById('rDelivery').innerText = 'PKR ' + order.delivery.toLocaleString();
+      document.getElementById('rTotal').innerText = 'PKR ' + order.total.toLocaleString();
+      document.getElementById('rShip').innerText = `${order.shipping.name}\n${order.shipping.phone}\n${order.shipping.address}\n${order.shipping.city} ${order.shipping.postal} ${order.shipping.country}`;
+      document.getElementById('rHome').onclick = ()=> showPage('home');
+    }
+
+  </script>
+</body>
+</html>
